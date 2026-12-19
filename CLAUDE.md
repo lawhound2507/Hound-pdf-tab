@@ -15,6 +15,7 @@
 
 ## 하운드 공통 디자인 (2026-12-19 1단계)
 - `app/hound-base.css`는 `C:\Hound\_공통디자인\hound-base.css`를 그대로 복사한 것(고치지 말고 원본을 고친 뒤 다시 복사), index.html에서 app.css보다 먼저. 값은 변수(--h-...)로. 남색은 #14213D 하나. 점검 `python -X utf8 C:\Hound\_공통디자인\check_design.py app`.
+- 2단계(판 16, 색은 데일리만 빼고 남색 + 하늘색): 맨 위 줄(#bar)은 남색 머리 줄, 고른 것(.tb.on, [저장], .st.on, 고른 책갈피)은 --h-sky + 남색 글자. 새 색은 hound-base.css 변수만 쓴다. 쪽 바탕 회색과 펜 색은 그대로.
 
 ## 판 올리기
 - 앱 파일을 고치면 `app/app.js` APP_VER와 `app/sw.js` VERSION(houndpdf-tab-N)을 같이 올린다(탭이 새 판을 받음).
