@@ -13,6 +13,9 @@
 - 증거번호 규칙은 PC 기록철 app/evidence.py와 같게(`app/evidence.js`, 시험 `python tests/evidence_parity.py`).
 - 화면 모양이 바뀌는 것은 시안 먼저.
 
+## 하운드 공통 디자인 (2026-12-19 1단계)
+- `app/hound-base.css`는 `C:\Hound\_공통디자인\hound-base.css`를 그대로 복사한 것(고치지 말고 원본을 고친 뒤 다시 복사), index.html에서 app.css보다 먼저. 값은 변수(--h-...)로. 남색은 #14213D 하나. 점검 `python -X utf8 C:\Hound\_공통디자인\check_design.py app`.
+
 ## 판 올리기
 - 앱 파일을 고치면 `app/app.js` APP_VER와 `app/sw.js` VERSION(houndpdf-tab-N)을 같이 올린다(탭이 새 판을 받음).
 - 이 저장소 작업 세션은 로컬 master 커밋까지. main push와 gh-pages 공개는 총괄 세션이 한다. 다 만들면 총괄에 커밋 해시와 판 번호.

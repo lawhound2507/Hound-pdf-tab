@@ -2,12 +2,12 @@
 // pdf.js 3.11.174로 보기, pdf-lib로 저장(PDF 표준 Ink 주석 + 모양 그림을 함께 넣어 PC 하운드 PDF, 다른 PDF 프로그램에서도 같게 보임).
 // 사건 PDF는 이 탭 안에서만(바깥으로 보내지 않음, 기록 남기지 않음). 최근 파일은 이 탭 브라우저 저장소(IndexedDB)에만, [목록 비우기]로 지움.
 "use strict";
-const APP_VER = 14;  // 화면에 보이는 판 번호(sw.js VERSION houndpdf-tab-N과 같이 올림). 처음 화면 맨 아래에만 '판 N'(2026-11-06 시안 5)
+const APP_VER = 15;  // 화면에 보이는 판 번호(sw.js VERSION houndpdf-tab-N과 같이 올림). 처음 화면 맨 아래에만 '판 N'(2026-11-06 시안 5)
 pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
 const $ = s => document.querySelector(s);
 const S = { pdf: null, bytes: null, name: "", handle: null, scale: 1, fit: true, pages: [], strokes: {}, undo: [],
-  tool: "", color: { pen: "#1F2D52", hl: "#FFE14D", ul: "#E53935" }, dirty: false, cur: 1, key: "" };
-const COLORS = { pen: ["#1F2D52", "#E53935", "#1E88E5", "#22252E"], hl: ["#FFE14D", "#9BE38B", "#FFB3C7", "#9FD3FF"], ul: ["#E53935", "#1E88E5", "#22252E"] };
+  tool: "", color: { pen: "#14213D", hl: "#FFE14D", ul: "#E53935" }, dirty: false, cur: 1, key: "" };
+const COLORS = { pen: ["#14213D", "#E53935", "#1E88E5", "#22252E"], hl: ["#FFE14D", "#9BE38B", "#FFB3C7", "#9FD3FF"], ul: ["#E53935", "#1E88E5", "#22252E"] };
 const STYLE = { pen: { w: 1.6, op: 1, subj: "하운드 펜" }, hl: { w: 12, op: 0.35, subj: "하운드 형광펜" }, ul: { w: 1.8, op: 1, subj: "하운드 밑줄" } };
 
 function toast(t, ms = 2500) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), ms); }
@@ -40,7 +40,7 @@ async function recentPut(rec) {
 async function recentPage(key, page) { try { const all = await recentList(); const r = all.find(x => x.key === key); if (r) { r.page = page; await dbDo("readwrite", st => st.put(r)); } } catch (e) { /* 무시 */ } }
 async function drawRecent() {
   const ul = $("#recent"), all = await recentList();
-  ul.innerHTML = all.length ? "" : '<li style="color:#7A808C;padding:12px 4px">아직 없습니다</li>';
+  ul.innerHTML = all.length ? "" : '<li style="color:#5B6676;padding:12px 4px">아직 없습니다</li>';
   for (const r of all) {
     const li = document.createElement("li"), b = document.createElement("button");
     const d = new Date(r.at); b.innerHTML = `<span class="n"></span><span class="w">${d.getMonth() + 1}. ${d.getDate()}. ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</span>`;
@@ -280,7 +280,7 @@ $("#pgNo").addEventListener("change", e => scrollToPage(+e.target.value));
 async function buildOutline() {
   const box = $("#marks"); box.innerHTML = "";
   const ol = await S.pdf.getOutline();
-  if (!ol || !ol.length) { box.innerHTML = '<div style="padding:12px;color:#7A808C">책갈피가 없습니다</div>'; showSide("thumbs"); return; }
+  if (!ol || !ol.length) { box.innerHTML = '<div style="padding:12px;color:#5B6676">책갈피가 없습니다</div>'; showSide("thumbs"); return; }
   const add = async (items, lv) => {
     for (const it of items) {
       const b = document.createElement("button"); b.className = "mk"; b.textContent = it.title; b.title = it.title;
