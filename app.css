@@ -1,5 +1,5 @@
 /* 값은 hound-base.css(하운드 공통 디자인, index.html에서 먼저 불러옴) 변수로 (2026-12-19 공통 디자인 1단계) */
-:root { --navy: var(--h-navy); --ink: var(--h-ink); --line: var(--h-line); --bg: #FFFFFF; --pane: var(--h-page); --muted: var(--h-muted); --sel: #E8EDF8; }
+:root { --navy: var(--h-navy); --ink: var(--h-ink); --line: var(--h-line); --bg: #FFFFFF; --pane: var(--h-page); --muted: var(--h-muted); --sel: var(--h-sky); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--h-font); font-size: var(--h-fs-base); font-variant-numeric: tabular-nums; }
 body { display: flex; flex-direction: column; overflow: hidden; touch-action: manipulation; }
@@ -15,12 +15,21 @@ body { display: flex; flex-direction: column; overflow: hidden; touch-action: ma
 .sw.on { box-shadow: 0 0 0 2px var(--navy); }
 .pg { white-space: nowrap; color: var(--muted); }
 #pgNo { width: 52px; padding: 6px; font-size: var(--h-fs-base); border: 1px solid var(--line); border-radius: 4px; text-align: center; }
+/* 공통 디자인 2단계(2026-12-19 "데일리만 빼고 남색 + 하늘색"): 맨 위 줄은 남색 머리 줄, 고른 것은 하늘색 */
+#bar { background: var(--h-navy); border-bottom-color: var(--h-navy); }
+#bar .tb { background: var(--h-navy-2); border-color: var(--h-navy-line); color: var(--h-on-navy); }
+#bar .tb.on, #bar .tb.solid { background: var(--h-sky); border-color: var(--h-sky); color: var(--h-navy); font-weight: 600; }
+#bar .title { color: var(--h-on-navy); }
+#bar .pg { color: var(--h-on-navy-muted); }
+#bar #pgNo { background: var(--h-navy-2); border-color: var(--h-navy-line); color: var(--h-on-navy); }
+#bar .sw { border-color: var(--h-navy); box-shadow: 0 0 0 1px var(--h-on-navy-muted); }  /* 남색, 검정 펜 색도 보이게 */
+#bar .sw.on { box-shadow: 0 0 0 2px var(--h-sky); }
 #main { flex: 1; display: flex; min-height: 0; position: relative; }
 #side { width: 300px; border-right: 1px solid var(--line); background: var(--pane); display: flex; flex-direction: column; min-height: 0; }
 #side.hide { display: none; }
 .stabs { display: flex; border-bottom: 1px solid var(--line); }
 .st { flex: 1; border: 0; background: transparent; padding: 10px; font-size: var(--h-fs-base); color: var(--muted); }
-.st.on { color: var(--navy); font-weight: 600; box-shadow: inset 0 -2px 0 var(--navy); }
+.st.on { color: var(--navy); font-weight: 600; background: var(--h-sky); }
 .spane { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .mk { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 .mk:active, .mk.cur { background: var(--sel); }
