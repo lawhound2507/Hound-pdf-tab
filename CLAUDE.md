@@ -15,6 +15,7 @@
 
 ## 하운드 공통 디자인 (2026-12-19 1단계)
 - `app/hound-base.css`는 `C:\Hound\_공통디자인\hound-base.css`를 그대로 복사한 것(고치지 말고 원본을 고친 뒤 다시 복사), index.html에서 app.css보다 먼저. 값은 변수(--h-...)로. 남색은 #14213D 하나. 점검 `python -X utf8 C:\Hound\_공통디자인\check_design.py app`.
+- 3단계(판 17): app/hound-ui.js는 C:\Hound\_공통디자인\hound-ui.js를 그대로 복사(고치지 않음, 고칠 것은 총괄에). alert, confirm, prompt를 쓰지 않는다: 알림은 toast()(HUI.toast), 되돌릴 수 없는 일은 HUI.confirm(ok에 하는 일 이름), 입력은 HUI.ask. 머리 줄 로고는 icons/logo-h-white.png.
 - 2단계(판 16, 색은 데일리만 빼고 남색 + 하늘색): 맨 위 줄(#bar)은 남색 머리 줄, 고른 것(.tb.on, [저장], .st.on, 고른 책갈피)은 --h-sky + 남색 글자. 새 색은 hound-base.css 변수만 쓴다. 쪽 바탕 회색과 펜 색은 그대로.
 
 ## 판 올리기

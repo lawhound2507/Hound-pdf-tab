@@ -17,6 +17,11 @@ body { display: flex; flex-direction: column; overflow: hidden; touch-action: ma
 #pgNo { width: 52px; padding: 6px; font-size: var(--h-fs-base); border: 1px solid var(--line); border-radius: 4px; text-align: center; }
 /* 공통 디자인 2단계(2026-12-19 "데일리만 빼고 남색 + 하늘색"): 맨 위 줄은 남색 머리 줄, 고른 것은 하늘색 */
 #bar { background: var(--h-navy); border-bottom-color: var(--h-navy); }
+#bar .brand { display: flex; align-items: center; gap: 10px; flex: none; margin-right: 4px; }
+#bar .brand img { height: 32px; display: block; }
+#bar .brand .bar { width: 1px; height: 22px; background: var(--h-navy-line); }
+#bar .brand b { font-size: 17px; color: #fff; white-space: nowrap; }
+@media (max-width: 1400px) { #bar .brand b, #bar .brand b + .bar { display: none; } }  /* 좁은 태블릿은 로고만 */
 #bar .tb { background: var(--h-navy-2); border-color: var(--h-navy-line); color: var(--h-on-navy); }
 #bar .tb.on, #bar .tb.solid { background: var(--h-sky); border-color: var(--h-sky); color: var(--h-navy); font-weight: 600; }
 #bar .title { color: var(--h-on-navy); }
@@ -55,8 +60,6 @@ body.drawing .page canvas.ink { cursor: crosshair; }
 #recent li button { display: flex; width: 100%; gap: 8px; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 12px 4px; font-size: var(--h-fs-base); text-align: left; }
 #recent li .n { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #recent li .w { color: var(--muted); font-size: 13px; white-space: nowrap; }
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; }
-#toast.show { opacity: 1; }
 .pop { position: fixed; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .pop[hidden] { display: none; }
 .prow { display: flex; align-items: center; gap: 8px; white-space: nowrap; }

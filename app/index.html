@@ -13,6 +13,7 @@
 </head>
 <body>
 <header id="bar">
+  <span class="brand"><img src="icons/logo-h-white.png" alt="법률사무소 하운드"><span class="bar"></span><b>하운드 PDF</b><span class="bar"></span></span>
   <button id="bSide" class="tb" title="책갈피, 쪽 목록">목록</button>
   <button id="bOpen" class="tb">열기</button>
   <span id="title" class="title">하운드 PDF</span>
@@ -67,10 +68,10 @@
   </section>
 </div>
 <input type="file" id="file" accept="application/pdf,.pdf" hidden>
-<div id="toast" role="status"></div>
 <div id="update" hidden><span>새 판이 있어요</span><button id="bReload" class="tb solid">다시 열기</button></div>
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
+<script src="hound-ui.js"></script>
 <script src="evidence.js"></script>
 <script src="app.js"></script>
 </body>
