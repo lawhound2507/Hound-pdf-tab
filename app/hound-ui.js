@@ -1,4 +1,4 @@
-/* 하운드 공통 조각 1.00 (2026-12-20, 3단계. 팀장님 "좋아 2차대로")
+/* 하운드 공통 조각 1.01 (2026-12-20, 3단계. 팀장님 "좋아 2차대로". 1.01: 고르기 칸은 hound_pick.js로 일원화해 combo를 뺌, 작은 글자, 가운데점 글자 정리)
    원본은 C:\Hound\_공통디자인\hound-ui.js 하나. 프로그램에는 그대로 복사해 넣고 hound-base.css 다음에 불러온다.
    고칠 때는 원본을 고치고 버전을 올린 뒤 다시 복사한다. 프로그램마다 고쳐 쓰지 않는다.
    시안: C:\Hound\_시험자료\시안_1219_디자인\3단계\시안_공통조각.html (2차)
@@ -13,14 +13,14 @@
      await HUI.choose({title:'다른 PC에서 메모를 먼저 고쳤어요', body:'…', choices:[{label:'그쪽 메모 쓰기', value:'theirs'}, {label:'내 메모로 저장', value:'mine', main:true}]})  → value 또는 null(닫기)
      await HUI.ask({title:'폴더 이름 바꾸기', value:'지금 값', ok:'바꾸기'})  → 글 또는 null
      HUI.fieldError(입력칸, '이름을 적어 주세요')                 칸을 빨갛게, 커서를 그 칸으로, 알림 한 줄
-     HUI.combo(입력칸, 항목들 또는 (q)=>항목들, {onPick, custom:true})   항목: '이름' 또는 {label, sub, value}
+     고르기 칸은 여기 없다: C:\Hound\_공통디자인\hound_pick.js(select 찾기 칸, HoundPick.suggest 글자 칸 후보)를 같이 복사해 쓴다
      HUI.noDot(글)                                             가운데점을 쉼표로(사건명, 법률 이름 원문에는 쓰지 않는다)
      HUI.setBottom(px)                                         화면 아래 단추 줄이 있으면 알림을 그만큼 위로
    색은 hound-base.css 변수를 쓴다. 데일리는 --hui-* 변수만 덮어 말차 색으로(아래 DAILY 참고). */
 (function () {
   'use strict';
   if (window.HUI) return;
-  const VER = '1.00';
+  const VER = '1.01';
   const CSS = `
 :root{--hui-ok-bg:var(--h-navy,#14213D);--hui-ok-fg:var(--h-on-navy,#F2F5FA);--hui-ok-link:var(--h-sky,#ADC7E9);
 --hui-chk-bg:var(--h-check,#FFF4CC);--hui-chk-line:#E9D48A;--hui-err:var(--h-due,#D92D20);--hui-ink:var(--h-ink,#1A2233);
@@ -39,7 +39,7 @@
 .hui-t.ok .a{color:var(--hui-ok-link);text-decoration:none}
 .hui-t .x{width:22px;height:22px;display:grid;place-items:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;opacity:.75}
 .hui-t .x:hover{opacity:1}
-.hui-t .n{font-size:12px;opacity:.75;white-space:nowrap}
+.hui-t .n{font-size:13px;opacity:.75;white-space:nowrap}
 .hui-list{pointer-events:auto;width:100%;max-height:40vh;overflow:auto;background:var(--hui-card);border:1px solid var(--hui-line);border-radius:var(--hui-r);padding:6px 12px;box-shadow:0 4px 14px rgba(20,33,61,.12);font:var(--hui-fs)/1.5 var(--hui-font);color:var(--hui-ink)}
 .hui-list div{padding:4px 0;border-bottom:1px solid #EEF1F5}.hui-list div:last-child{border-bottom:0}
 .hui-dim{position:fixed;inset:0;background:rgba(20,33,61,.35);display:grid;place-items:center;z-index:2147483100;animation:hui-fade .12s}
@@ -55,11 +55,6 @@
 .hui-btn.main{background:var(--hui-main);border-color:var(--hui-main);color:#fff}
 .hui-btn.red{background:var(--hui-err);border-color:var(--hui-err);color:#fff}
 .hui-bad{border-color:var(--hui-err)!important;box-shadow:0 0 0 1px var(--hui-err)!important}
-.hui-cb{position:fixed;z-index:2147483050;background:var(--hui-card);border:1px solid var(--hui-line);border-radius:var(--hui-r);box-shadow:0 6px 18px rgba(20,33,61,.14);padding:4px 0;max-height:320px;overflow:auto;font:var(--hui-fs)/1.5 var(--hui-font);color:var(--hui-ink)}
-.hui-cb div{padding:7px 12px;display:flex;justify-content:space-between;gap:12px;cursor:pointer;white-space:nowrap}
-.hui-cb div.on{background:var(--hui-sel);color:var(--hui-sel-fg);font-weight:700}
-.hui-cb div .s{color:var(--hui-muted);font-weight:400;font-size:13px}
-.hui-cb div.cu{color:var(--hui-muted);border-top:1px solid var(--hui-line)}
 @media (pointer:coarse){.hui-t{min-height:52px}.hui-t .a,.hui-t .x{min-width:44px;min-height:44px}.hui-btn{height:44px}}`;
   const X = '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6"/></svg>';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -193,60 +188,12 @@
     toast('저장 못 함', { kind: 'error', detail: msg });
   }
 
-  // 초성 거르기: '김민수' → 'ㄱㅁㅅ'. 띄어쓰기 무시
-  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-  const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
-  const cho = (s) => [...norm(s)].map((c) => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
-  const isCho = (q) => /^[ㄱ-ㅎ]+$/.test(q);
-  function match(label, q) {
-    q = norm(q); if (!q) return true;
-    if (norm(label).includes(q)) return true;
-    if ([...q].some((c) => /[ㄱ-ㅎ]/.test(c))) { // 초성이 섞이면 글자마다 초성 또는 글자 그대로
-      const L = [...norm(label)], Q = [...q];
-      for (let i = 0; i + Q.length <= L.length; i++) {
-        if (Q.every((c, j) => (/[ㄱ-ㅎ]/.test(c) ? cho(L[i + j]) === c : L[i + j] === c))) return true;
-      }
-    }
-    return false;
-  }
-  function combo(input, items, o) {
-    o = o || {}; boot();
-    let box = null, sel = 0, shown = [];
-    const getItems = (q) => (typeof items === 'function' ? items(q) : items).map((x) => (typeof x === 'string' ? { label: x, value: x } : Object.assign({ value: x.label }, x)));
-    const close = () => { if (box) { box.remove(); box = null; } };
-    const pick = (it) => { close(); if (!it) return; input.value = it.custom ? input.value : it.label; if (o.onPick) o.onPick(it.custom ? { label: input.value, value: input.value, custom: true } : it); input.dispatchEvent(new Event('change', { bubbles: true })); };
-    const draw = () => {
-      const q = input.value;
-      shown = getItems(q).filter((x) => match(x.label, q)).slice(0, o.max || 50);
-      if (o.custom && q.trim()) shown.push({ label: '직접 입력: ' + q.trim(), custom: true });
-      if (!shown.length) { close(); return; }
-      if (!box) { box = document.createElement('div'); box.className = 'hui-cb'; document.body.appendChild(box); }
-      const r = input.getBoundingClientRect();
-      box.style.left = r.left + 'px'; box.style.top = r.bottom + 4 + 'px'; box.style.minWidth = r.width + 'px';
-      sel = Math.min(sel, shown.length - 1);
-      box.innerHTML = shown.map((x, i) => `<div class="${i === sel ? 'on' : ''}${x.custom ? ' cu' : ''}" data-i="${i}"><span>${esc(x.label)}</span>${x.sub ? `<span class="s">${esc(x.sub)}</span>` : ''}</div>`).join('');
-      box.onmousedown = (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(shown[+d.dataset.i]); } };
-    };
-    input.setAttribute('autocomplete', 'off');
-    input.addEventListener('input', () => { sel = 0; draw(); });
-    input.addEventListener('focus', draw);
-    input.addEventListener('blur', () => setTimeout(close, 120));
-    input.addEventListener('keydown', (e) => {
-      if (!box) return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % shown.length; draw(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % shown.length; draw(); }
-      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); pick(shown[sel]); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-    });
-    if (o.noDot) input.addEventListener('paste', () => setTimeout(() => { input.value = noDot(input.value); draw(); }, 0));
-    return { close, refresh: draw };
-  }
   // 가운데점을 쉼표로. 사건명, 죄명, 법률 이름 원문에는 쓰지 않는다(hound-rules 1-4)
-  const noDot = (s) => String(s == null ? '' : s).replace(/\s*[·ㆍ•∙]\s*/g, ', ');
+  const noDot = (s) => String(s == null ? '' : s).replace(/\s*[\u00B7\u318D\u2022\u2219]\s*/g, ', ');
   const setBottom = (px) => document.documentElement.style.setProperty('--hui-bottom', (px || 20) + 'px');
 
-  window.HUI = { VER, toast, undo, confirm, choose, ask, fieldError, combo, match, noDot, setBottom };
+  window.HUI = { VER, toast, undo, confirm, choose, ask, fieldError, noDot, setBottom };
 })();
 /* DAILY: 데일리는 hound-ui.js 다음에 아래 값만 덮는다
-:root{--hui-ok-bg:#F6F1E6;--hui-ok-fg:#1F2A17;--hui-ok-link:#D3122F;--hui-main:#1F2A17;--hui-sel:#B1C1A0;--hui-sel-fg:#1F2A17;--hui-r-toast:12px}
+:root{--hui-r:6px;--hui-ok-bg:#F6F1E6;--hui-ok-fg:#1F2A17;--hui-ok-link:#D3122F;--hui-main:#1F2A17;--hui-sel:#B1C1A0;--hui-sel-fg:#1F2A17;--hui-r-toast:12px}
 .hui-t.ok{border:1px solid #B1C1A0} */
