@@ -2,7 +2,7 @@
 // pdf.js 3.11.174로 보기, pdf-lib로 저장(PDF 표준 Ink 주석 + 모양 그림을 함께 넣어 PC 하운드 PDF, 다른 PDF 프로그램에서도 같게 보임).
 // 사건 PDF는 이 탭 안에서만(바깥으로 보내지 않음, 기록 남기지 않음). 최근 파일은 이 탭 브라우저 저장소(IndexedDB)에만, [목록 비우기]로 지움.
 "use strict";
-const APP_VER = 16;  // 화면에 보이는 판 번호(sw.js VERSION houndpdf-tab-N과 같이 올림). 처음 화면 맨 아래에만 '판 N'(2026-11-06 시안 5)
+const APP_VER = 17;  // 2026-12-20 공통 디자인 3단계: 알림, 확인 창, 입력 창을 hound-ui.js 한 벌로, 머리 줄 로고
 pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
 const $ = s => document.querySelector(s);
 const S = { pdf: null, bytes: null, name: "", handle: null, scale: 1, fit: true, pages: [], strokes: {}, undo: [],
@@ -10,7 +10,8 @@ const S = { pdf: null, bytes: null, name: "", handle: null, scale: 1, fit: true,
 const COLORS = { pen: ["#14213D", "#E53935", "#1E88E5", "#22252E"], hl: ["#FFE14D", "#9BE38B", "#FFB3C7", "#9FD3FF"], ul: ["#E53935", "#1E88E5", "#22252E"] };
 const STYLE = { pen: { w: 1.6, op: 1, subj: "하운드 펜" }, hl: { w: 12, op: 0.35, subj: "하운드 형광펜" }, ul: { w: 1.8, op: 1, subj: "하운드 밑줄" } };
 
-function toast(t, ms = 2500) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), ms); }
+// 알림은 하운드 공통 조각(hound-ui.js) 한 벌로 (2026-12-20 공통 디자인 3단계). kind: 'ok'(저절로 사라짐) | 'check' | 'error'
+function toast(t, ms = 2500, o = {}) { return HUI.toast(t, Object.assign({ ms }, o)); }
 
 // ---------------- 최근 파일(이 탭 안 IndexedDB만) ----------------
 function idb() {
@@ -61,10 +62,10 @@ async function pickFile() {
 $("#file").onchange = async e => { const f = e.target.files[0]; if (f) openBytes(await f.arrayBuffer(), f.name, null); };
 
 async function openBytes(buf, name, handle, page = 1) {
-  if (S.dirty && !confirm("표시한 것을 저장하지 않았습니다. 그래도 다른 파일을 열까요?")) return;
+  if (S.dirty && !(await HUI.confirm({ title: "표시한 것을 저장하지 않았습니다", body: "그래도 다른 파일을 열까요?", ok: "버리고 열기", danger: true }))) return;
   let pdf;
   try { pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise; }
-  catch (e) { toast("이 PDF를 열 수 없습니다(망가졌거나 암호가 걸린 파일)", 4000); return; }
+  catch (e) { toast("이 PDF를 열 수 없음", 0, { kind: "error", detail: "망가졌거나 암호가 걸린 파일" }); return; }
   if (S.pdf) S.pdf.destroy();
   Object.assign(S, { pdf, bytes: buf.slice(0), name, handle, strokes: {}, undo: [], dirty: false, key: name + "|" + buf.byteLength, cur: page, fit: true });
   $("#title").textContent = name; document.title = name + " - 하운드 PDF";
@@ -715,9 +716,9 @@ async function buildPdf() {
 async function save(asNew) {
   if (!S.pdf) return toast("먼저 PDF를 여세요");
   let out;
-  try { out = await buildPdf(); } catch (e) { return toast("저장하지 못했습니다: " + e.message, 5000); }
+  try { out = await buildPdf(); } catch (e) { return toast("저장 못 함", 0, { kind: "error", detail: e.message }); }
   let name = S.name;
-  if (asNew) { const v = prompt("새 파일 이름", S.name.replace(/\.pdf$/i, "") + "_표시"); if (!v) return; name = v.replace(/\.pdf$/i, "") + ".pdf"; }
+  if (asNew) { const v = await HUI.ask({ title: "새 파일 이름", value: S.name.replace(/\.pdf$/i, "") + "_표시", ok: "저장" }); if (!v) return; name = v.replace(/\.pdf$/i, "") + ".pdf"; }
   const blob = new Blob([out], { type: "application/pdf" });
   let how = "down";
   if (!asNew && S.handle && S.handle.createWritable) {  // 덮어쓰기가 되는 브라우저
@@ -732,12 +733,12 @@ async function save(asNew) {
   window.__lastSaved = out;  // 시험용(바깥으로 보내지 않음)
   const page = S.cur; S.dirty = false;
   await openBytes(out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), name, how === "down" ? null : S.handle, page);
-  toast(how === "over" ? "저장했습니다(원래 파일에 덮어씀, 덮기 전 판은 이 탭에 남김)" : how === "new" ? "새 파일로 저장했습니다" : `'${name}'로 내려받았습니다(다운로드 폴더)`, 4000);
+  toast(how === "over" ? "저장했어요(덮기 전 판은 이 탭에 남김)" : how === "new" ? "새 파일로 저장했습니다" : `'${name}'로 내려받았습니다(다운로드 폴더)`, 4000);
 }
 $("#bSave").onclick = () => save(false);
 $("#bSaveAs").onclick = () => save(true);
 $("#bOpen").onclick = pickFile; $("#bOpen2").onclick = pickFile;
-$("#bClear").onclick = async () => { if (!confirm("최근 연 파일 목록과 이 탭에 저장해 둔 사본을 지울까요?")) return; try { await dbDo("readwrite", st => st.clear()); } catch (e) { /* 무시 */ } drawRecent(); };
+$("#bClear").onclick = async () => { if (!(await HUI.confirm({ title: "최근 연 파일 목록을 비울까요?", body: "이 탭에 저장해 둔 사본도 지웁니다.", ok: "목록 비우기", danger: true }))) return; try { await dbDo("readwrite", st => st.clear()); } catch (e) { /* 무시 */ } drawRecent(); };
 addEventListener("beforeunload", e => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
 addEventListener("keydown", e => {
   if (e.target && e.target.tagName === "INPUT") return;
@@ -755,4 +756,4 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) $("#update").hidden = false; });
   navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
 }
-$("#bReload").onclick = () => { if (S.dirty && !confirm("표시한 것을 저장하지 않았습니다. 그래도 다시 열까요?")) return; location.reload(); };
+$("#bReload").onclick = async () => { if (S.dirty && !(await HUI.confirm({ title: "표시한 것을 저장하지 않았습니다", body: "그래도 다시 열까요?", ok: "버리고 다시 열기", danger: true }))) return; location.reload(); };
